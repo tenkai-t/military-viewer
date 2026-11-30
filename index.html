@@ -79,7 +79,10 @@ const ANIMS = [
   { name: 'Chair_Sit_Idle_F', label: '🪑 椅子に座る' },
   { name: 'Sleep_Normally',   label: '😴 寝る' },
   { name: 'Wave_One_Hand',    label: '👋 手を振る' },
+  { name: 'Cycling',          label: '🚲 自転車' },
 ];
+const SLEEP_ANIM = 'Sleep_Normally';
+const CLOSED_TEX_URL = 'texture_closed.png?v=20261201-1';
 
 const stage = document.getElementById('stage');
 const loadingEl = document.getElementById('loading');
@@ -169,11 +172,34 @@ for (const a of ANIMS) {
   buttons[a.name] = b;
 }
 
-// ---- Model / animation ----
+// ---- Model / animation / texture swap ----
 let mixer = null;
 const actions = {};
 let currentAction = null;
 let currentAnim = null;
+let bakedMaterial = null;
+let originalMap = null;
+let closedTex = null;
+let closedTexReady = false;
+
+// Preload the closed-eyes texture so the swap is instant.
+new THREE.TextureLoader().load(CLOSED_TEX_URL, (tex) => {
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.flipY = false; // match glTF UV convention of the embedded texture
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  closedTex = tex;
+  closedTexReady = true;
+  if (currentAnim === SLEEP_ANIM) applyTextureFor(currentAnim);
+});
+
+function applyTextureFor(animName) {
+  if (!bakedMaterial || !originalMap) return;
+  const target = (animName === SLEEP_ANIM && closedTexReady) ? closedTex : originalMap;
+  if (bakedMaterial.map !== target) {
+    bakedMaterial.map = target;
+    bakedMaterial.needsUpdate = true;
+  }
+}
 
 function selectAnim(name) {
   const action = actions[name];
@@ -187,6 +213,7 @@ function selectAnim(name) {
   }
   currentAction = action;
   currentAnim = name;
+  applyTextureFor(name);
 }
 
 const manager = new THREE.LoadingManager();
@@ -197,14 +224,20 @@ manager.onProgress = (url, loaded, total) => {
 };
 
 const loader = new GLTFLoader(manager);
-loader.load('military.glb?v=20261130-1', (gltf) => {
+loader.load('military.glb?v=20261201-1', (gltf) => {
   const model = gltf.scene;
   model.traverse((o) => {
     if (o.isMesh) {
       o.castShadow = true;
       o.frustumCulled = false;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
-      for (const m of mats) m.envMapIntensity = 0.4;
+      for (const m of mats) {
+        m.envMapIntensity = 0.4;
+        if (m.name === 'BakedMaterial') {
+          bakedMaterial = m;
+          originalMap = m.map;
+        }
+      }
     }
   });
   scene.add(model);
@@ -222,6 +255,9 @@ loader.load('military.glb?v=20261130-1', (gltf) => {
   // Hooks for automated verification.
   window.__viewer = {
     scene, camera, renderer, mixer, actions, controls,
+    get material() { return bakedMaterial; },
+    get originalMap() { return originalMap; },
+    get closedTex() { return closedTex; },
     get currentAnim() { return currentAnim; },
     selectAnim,
   };
