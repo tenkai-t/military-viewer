@@ -76,13 +76,14 @@ const ANIMS = [
   { name: 'Walking_Woman',    label: '🚶 歩く' },
   { name: 'Running',          label: '🏃 走る' },
   { name: 'Jump_Small',       label: '⬆ ジャンプ' },
+  { name: 'Leap',             label: '🏃 とびこえジャンプ' },
   { name: 'Chair_Sit_Idle_F', label: '🪑 椅子に座る' },
   { name: 'Sleep_Normally',   label: '😴 寝る' },
   { name: 'Wave_One_Hand',    label: '👋 手を振る' },
   { name: 'Cycling',          label: '🚲 自転車' },
 ];
 const SLEEP_ANIM = 'Sleep_Normally';
-const CLOSED_TEX_URL = 'texture_closed_v2.png?v=20261201-4';
+const CLOSED_TEX_URL = 'texture_closed_v2.png?v=20261201-5';
 
 const stage = document.getElementById('stage');
 const loadingEl = document.getElementById('loading');
@@ -224,7 +225,7 @@ manager.onProgress = (url, loaded, total) => {
 };
 
 const loader = new GLTFLoader(manager);
-loader.load('military.glb?v=20261201-4', (gltf) => {
+loader.load('military.glb?v=20261201-5', (gltf) => {
   const model = gltf.scene;
   model.traverse((o) => {
     if (o.isMesh) {
