@@ -82,7 +82,7 @@ const ANIMS = [
   { name: 'Cycling',          label: '🚲 自転車' },
 ];
 const SLEEP_ANIM = 'Sleep_Normally';
-const CLOSED_TEX_URL = 'texture_closed_v2.png?v=20261201-3';
+const CLOSED_TEX_URL = 'texture_closed_v2.png?v=20261201-4';
 
 const stage = document.getElementById('stage');
 const loadingEl = document.getElementById('loading');
@@ -224,7 +224,7 @@ manager.onProgress = (url, loaded, total) => {
 };
 
 const loader = new GLTFLoader(manager);
-loader.load('military.glb?v=20261201-3', (gltf) => {
+loader.load('military.glb?v=20261201-4', (gltf) => {
   const model = gltf.scene;
   model.traverse((o) => {
     if (o.isMesh) {
